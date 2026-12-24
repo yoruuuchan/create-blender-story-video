@@ -1,5 +1,11 @@
 # Create Blender Story Video
 
+[![机械蓝闪蝶停在表芯上，四片翅膀依次抬起，光掠过蓝绿色鳞片](docs/media/morpho.webp)](examples/morpho/)
+
+**Morpho · 机械蓝闪蝶**　从表盘两侧的齿轮到翅膀上的 20,170 枚鳞片，全部由[一个 Blender Python 脚本](examples/morpho/morpho.py)生成。
+
+[1080p 原片](docs/media/morpho.mp4?raw=true) · [4K 静帧](docs/images/morpho-4k.webp?raw=true) · [下载 Blender 工程](examples/morpho/morpho.blend?raw=true) · [白模与制作过程](examples/morpho/)
+
 给 Codex、Claude Code 和 Qoder 使用的 3D 视频制作 Skill。把一句创意或既有视觉参考推进为风格锁定、分镜、AI 参考图、Blender 场景、可恢复渲染、只读进度页、DaVinci Resolve 剪辑，以及绑定当前文件 SHA-256 的成片 QA。
 
 An Agent Skill for creating or resuming a Blender film with schema-backed production state, resilient rendering, optional read-only monitoring, DaVinci Resolve editing, and hash-bound final media verification.
@@ -21,9 +27,22 @@ flowchart LR
 
 ## 演示短片
 
+### Morpho · 机械蓝闪蝶
+
+![红宝石轴心下的摆轮与游丝，左右两侧是逐片叠起的鳞片和金色翅脉](docs/images/morpho-detail.webp)
+
+前翼先抬起，后翼晚约 3 帧跟上。鳞片的末端微微翘起，高光顺着翅面一排排扫过去。胸口的摆轮在 4 秒里往复摆动 9 次。
+
+Blender Cycles 渲染了 120 帧。仓库自带的脚本负责断点续渲、逐帧校验、HEVC 编码和成片检查。[看白模和复现步骤](examples/morpho/)
+
+<details>
+<summary>早期演示 · Poolcore 空无一人的泳池</summary>
+
 ![Poolcore：空无一人的泳池，4 秒 1080p 真实渲染](docs/media/poolcore.gif)
 
 4 秒 / 1920×1080 / 30 fps / HEVC / 无声。由本仓库的正式渲染、帧校验、编码和最终 QA 流程实际生成；场景按 `core` 设计系统的 poolcore / frost 语言制作。[下载 MP4](docs/media/poolcore-demo.mp4)
+
+</details>
 
 ## 默认交付
 
