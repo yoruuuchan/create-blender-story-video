@@ -22,6 +22,51 @@ test('delivery target is derived from the storyboard, not hardcoded', () => {
   assert.ok(!html.includes('交付目标 · 4K'));
 });
 
+function dashboardHelpers(globals = {}) {
+  const start = html.indexOf('    function clamp(');
+  const end = html.indexOf('    function renderSummary(', start);
+  assert.ok(start >= 0 && end > start);
+  const context = vm.createContext(globals);
+  vm.runInContext(html.slice(start, end), context);
+  return context;
+}
+
+test('creative steps reflect all shot records, including missing and accepted deviations', () => {
+  const {creativeStep} = dashboardHelpers();
+  function step(...states) {
+    const shots = states.map((status) => status ? {gates: {lookdev: status}} : {});
+    return [...creativeStep(shots, 'lookdev')];
+  }
+  assert.deepEqual(step(), ['', '未记录']);
+  assert.deepEqual(step(null), ['', '未记录']);
+  assert.deepEqual(step('pending'), ['', '待确认']);
+  assert.deepEqual(step('pass', null), ['', '1/2 就绪']);
+  assert.deepEqual(step('pass', 'pass'), ['is-done', '已验证']);
+  assert.deepEqual(step('pass', 'accepted_deviation'), ['is-warn', '偏差已接受']);
+  assert.deepEqual(step('fail', 'pass'), ['is-error', '未通过']);
+});
+
+test('a stale heartbeat is distinct from losing the dashboard connection', () => {
+  const elements = {sourceStrip: {dataset: {}}, sourceCode: {}, sourceText: {}};
+  const {setSource} = dashboardHelpers({elements, lastGoodAt: Date.now()});
+  const data = {source: 'mixed', health: {stale: true, heartbeat_age_seconds: 100}};
+  setSource(data);
+  assert.equal(elements.sourceCode.textContent, '监督器心跳已过期');
+  assert.equal(elements.sourceStrip.dataset.tone, 'warn');
+  setSource(data, true);
+  assert.equal(elements.sourceStrip.dataset.tone, 'danger');
+  assert.match(elements.sourceText.textContent, /连接中断/);
+  setSource({source: 'mixed', health: {stale: false}});
+  assert.equal(elements.sourceStrip.dataset.tone, 'live');
+});
+
+test('frame progress and delivery labels preserve fractional values', () => {
+  const {percentage, mediaStandard} = dashboardHelpers();
+  assert.equal(percentage(100), '100%');
+  assert.equal(percentage(18.3), '18.3%');
+  assert.equal(mediaStandard(30000 / 1001, 'hevc', 'bt709'), '29.97 FPS · HEVC · REC.709');
+});
+
 test('polling never overlaps requests or schedules duplicate timers', async () => {
   const start = html.indexOf('    async function fetchStatus()');
   const end = html.indexOf('    function demoShots', start);

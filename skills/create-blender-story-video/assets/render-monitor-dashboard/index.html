@@ -45,7 +45,7 @@
       --green-700: #008f55;
       --text-primary: var(--neutral-100);
       --text-secondary: var(--neutral-300);
-      --text-tertiary: var(--neutral-400);
+      --text-tertiary: var(--neutral-300);
       --text-disabled: var(--neutral-500);
       --text-signal: var(--cyan-300);
       --border: #1a2540;
@@ -115,22 +115,6 @@
         linear-gradient(rgba(120, 180, 255, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
         linear-gradient(90deg, rgba(120, 180, 255, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
         var(--bg-base);
-    }
-
-    body::before {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      content: "";
-      pointer-events: none;
-      opacity: 0.55;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0,
-        transparent 2px,
-        rgba(0, 184, 255, 0.025) 2px,
-        rgba(0, 184, 255, 0.025) 3px
-      );
     }
 
     button,
@@ -226,7 +210,7 @@
     .brand-copy span {
       color: var(--cyan-300);
       font-family: "Noto Sans SC", var(--font-mono);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: 0.38em;
       text-transform: uppercase;
     }
@@ -353,12 +337,22 @@
 
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.62fr) minmax(310px, 0.62fr);
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
       gap: 12px;
+    }
+
+    .hero-grid[data-portrait="true"] {
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+    }
+
+    #mission-panel {
+      display: flex;
+      flex-direction: column;
     }
 
     .panel {
       position: relative;
+      container-type: inline-size;
       min-width: 0;
       overflow: hidden;
       color: var(--text-primary);
@@ -401,10 +395,10 @@
     .panel-title {
       display: flex;
       align-items: center;
-      min-width: 0;
+      flex: none;
       gap: 8px;
       color: var(--text-signal);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: var(--tracking-widest);
       text-transform: uppercase;
@@ -419,16 +413,19 @@
     .panel-meta {
       overflow: hidden;
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: var(--tracking-wide);
       text-overflow: ellipsis;
-      text-transform: uppercase;
       white-space: nowrap;
     }
 
     .panel-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-evenly;
       min-width: 0;
-      padding: 18px;
+      padding: clamp(16px, 1.7vw, 28px);
     }
 
     .panel-foot {
@@ -440,7 +437,7 @@
       padding: 6px 14px;
       border-top: 1px solid var(--border);
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: var(--tracking-wide);
       text-transform: uppercase;
       background: var(--bg-inset);
@@ -455,36 +452,26 @@
       border-bottom: 1px dashed var(--border-strong);
     }
 
-    .mission-eyebrow {
-      margin: 0 0 8px;
-      color: var(--cyan-400);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: var(--tracking-widest);
-      text-transform: uppercase;
-      text-shadow: var(--text-glow-cyan);
+    .mission-head > div {
+      min-width: 0;
     }
 
     h1 {
-      max-width: 760px;
+      overflow-wrap: anywhere;
       margin: 0;
       font-family: var(--font-display);
-      font-size: clamp(23px, 2.7vw, 38px);
+      font-size: clamp(24px, 2.8vw, 42px);
       font-weight: 700;
       line-height: 1.12;
       letter-spacing: var(--tracking-wide);
       text-transform: uppercase;
     }
 
-    .project-file {
-      display: block;
-      max-width: 720px;
-      margin-top: 8px;
-      overflow: hidden;
-      color: var(--text-tertiary);
-      font-size: 11px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    #task-title {
+      margin: 8px 0 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+      overflow-wrap: anywhere;
     }
 
     .status-pill {
@@ -539,25 +526,24 @@
     }
 
     .progress-layout {
-      display: grid;
-      grid-template-columns: minmax(150px, 0.45fr) minmax(0, 1.55fr);
-      align-items: center;
-      gap: 28px;
-      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 16px 0;
     }
 
     .progress-readout {
       min-width: 0;
-      padding: 8px 16px 10px;
-      border-left: 2px solid var(--cyan-500);
-      background: linear-gradient(90deg, rgba(0, 184, 255, 0.08), transparent);
+      padding: 0;
     }
 
     .progress-readout strong {
       display: block;
       color: var(--neutral-50);
       font-family: var(--font-crt);
-      font-size: clamp(62px, 7vw, 102px);
+      font-size: clamp(52px, 6vw, 96px);
       font-weight: 400;
       line-height: 0.82;
       font-variant-numeric: tabular-nums;
@@ -566,9 +552,9 @@
 
     .progress-readout span {
       display: block;
-      margin-top: 10px;
+      margin-bottom: 6px;
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: var(--tracking-widest);
       text-transform: uppercase;
     }
@@ -577,7 +563,7 @@
       display: flex;
       align-items: baseline;
       gap: 8px;
-      margin-bottom: 10px;
+      overflow-wrap: anywhere;
       font-variant-numeric: tabular-nums;
     }
 
@@ -624,7 +610,7 @@
 
     .mission-stats {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: 0.8fr 1fr 1.55fr;
       margin-top: 16px;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
@@ -644,32 +630,31 @@
       display: block;
       margin-bottom: 5px;
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: var(--tracking-wider);
       text-transform: uppercase;
     }
 
     .mission-stat strong {
       display: block;
-      overflow: hidden;
+      overflow-wrap: anywhere;
       color: var(--text-primary);
-      font-size: 12px;
+      font-size: clamp(12px, 0.93vw, 15px);
       font-weight: 600;
       font-variant-numeric: tabular-nums;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .batch-line {
       display: flex;
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       margin-top: 13px;
       color: var(--text-tertiary);
-      font-size: 10px;
+      font-size: 11px;
       letter-spacing: var(--tracking-wide);
-      text-transform: uppercase;
     }
 
     .batch-line code {
@@ -680,14 +665,14 @@
 
     .preview-panel {
       display: flex;
-      min-height: 448px;
       flex-direction: column;
     }
 
     .preview-body {
       position: relative;
-      min-height: 0;
-      flex: 1;
+      flex: 1 0 auto;
+      aspect-ratio: 16 / 9;
+      width: 100%;
       overflow: hidden;
       background:
         linear-gradient(rgba(0, 184, 255, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
@@ -695,15 +680,9 @@
         var(--bg-inset);
     }
 
-    .preview-body::after {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      content: "";
-      pointer-events: none;
-      background:
-        linear-gradient(to bottom, rgba(4, 6, 10, 0.35), transparent 25%, transparent 70%, rgba(4, 6, 10, 0.78)),
-        repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 184, 255, 0.035) 2px 3px);
+    .hero-grid[data-portrait="true"] .preview-body {
+      aspect-ratio: 9 / 16;
+      max-height: 500px;
     }
 
     .preview-image {
@@ -711,8 +690,8 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      filter: saturate(0.72) contrast(1.08) brightness(0.78) hue-rotate(4deg);
+      object-fit: contain;
+      background: var(--bg-inset);
     }
 
     .preview-empty {
@@ -727,30 +706,14 @@
       text-align: center;
     }
 
-    .hud-corner {
-      position: absolute;
-      z-index: 3;
-      width: 13px;
-      height: 13px;
-      border: 1px solid var(--cyan-400);
-      pointer-events: none;
-    }
-
-    .hud-corner.tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; }
-    .hud-corner.tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; }
-    .hud-corner.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; }
-    .hud-corner.br { right: 12px; bottom: 12px; border-left: 0; border-top: 0; }
-
-    .preview-overlay {
-      position: absolute;
-      right: 20px;
-      bottom: 18px;
-      left: 20px;
-      z-index: 4;
+    .preview-caption {
       display: flex;
-      align-items: flex-end;
+      padding: 9px 14px;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-inset);
     }
 
     .preview-copy {
@@ -768,7 +731,7 @@
     .preview-copy strong {
       color: var(--neutral-50);
       font-family: var(--font-display);
-      font-size: 15px;
+      font-size: 12px;
       letter-spacing: var(--tracking-wide);
       text-shadow: 0 1px 8px #000;
       text-transform: uppercase;
@@ -777,15 +740,20 @@
     .preview-copy span {
       margin-top: 4px;
       color: var(--cyan-300);
-      font-size: 10px;
+      font-size: 11px;
       text-shadow: 0 1px 6px #000;
     }
 
+    .preview-copy .preview-reason {
+      white-space: normal;
+    }
+
     .preview-badge {
+      flex: 0 0 auto;
       padding: 3px 8px;
       border: 1px solid var(--cyan-700);
       color: var(--cyan-300);
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: var(--tracking-widest);
       text-transform: uppercase;
@@ -812,7 +780,7 @@
     .kpi-label {
       margin-bottom: 8px;
       color: var(--cyan-400);
-      font-size: 9px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: var(--tracking-widest);
       text-transform: uppercase;
@@ -877,9 +845,8 @@
       gap: 8px;
       margin-top: 8px;
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: var(--tracking-wide);
-      text-transform: uppercase;
     }
 
     .ops-grid {
@@ -909,7 +876,7 @@
       display: block;
       margin-bottom: 4px;
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: var(--tracking-wider);
       text-transform: uppercase;
     }
@@ -942,7 +909,7 @@
       padding: 0 14px;
       border-bottom: 1px solid var(--cyan-700);
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: var(--tracking-widest);
       text-transform: uppercase;
@@ -996,6 +963,7 @@
     }
 
     .shot-progress-fill {
+      display: block;
       width: var(--shot-progress, 0%);
       height: 100%;
       background: var(--cyan-500);
@@ -1005,15 +973,19 @@
     .shot-progress small {
       min-width: 38px;
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       font-variant-numeric: tabular-nums;
       text-align: right;
     }
 
+    .shot-head span:last-child,
     .shot-state {
       justify-self: end;
+    }
+
+    .shot-state {
       color: var(--text-secondary);
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: var(--tracking-wider);
       text-transform: uppercase;
@@ -1056,13 +1028,13 @@
 
     .stage-name {
       overflow: hidden;
-      font-size: 11px;
+      font-size: 12px;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .stage-state {
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: var(--tracking-wider);
       text-transform: uppercase;
@@ -1112,7 +1084,7 @@
     }
 
     .qa-terminal {
-      margin: 0 14px 14px;
+      margin: 12px 14px;
       overflow: hidden;
       border: 1px solid var(--cyan-700);
       background: var(--bg-void);
@@ -1136,7 +1108,7 @@
       padding: 5px 10px;
       border-bottom: 1px solid var(--border);
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: var(--tracking-widest);
       text-transform: uppercase;
       background: linear-gradient(180deg, var(--bg-elevated), var(--bg-panel));
@@ -1155,11 +1127,11 @@
     .qa-list {
       display: grid;
       gap: 4px;
-      min-height: 110px;
+      overflow-wrap: anywhere;
       margin: 0;
       padding: 12px 14px;
       color: var(--cyan-300);
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1.55;
       list-style: none;
       background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 184, 255, 0.025) 2px 3px);
@@ -1167,11 +1139,16 @@
 
     .qa-list li {
       display: grid;
-      grid-template-columns: 20px minmax(0, 1fr);
-      gap: 5px;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 8px;
     }
 
     .qa-list li::before {
+      content: "[·]";
+      white-space: nowrap;
+    }
+
+    .qa-terminal[data-tone="danger"] li::before {
       content: "[⨯]";
       color: var(--red-500);
       text-shadow: var(--text-glow-red);
@@ -1194,9 +1171,8 @@
       gap: 18px;
       padding: 12px 4px 0;
       color: var(--text-tertiary);
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: var(--tracking-wide);
-      text-transform: uppercase;
     }
 
     .footer span:last-child {
@@ -1213,14 +1189,23 @@
       50%, 100% { opacity: 0.2; }
     }
 
-    @media (max-width: 1100px) {
-      .hero-grid,
-      .ops-grid {
-        grid-template-columns: 1fr;
+    @container (max-width: 440px) {
+      .mission-stat {
+        padding: 10px 7px;
       }
+    }
 
-      .preview-panel {
-        min-height: 540px;
+    @container (max-width: 390px) {
+      .panel-title span {
+        display: none;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .hero-grid[data-portrait="true"],
+      .ops-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -1256,14 +1241,6 @@
         flex: 1 0 auto;
       }
 
-      .progress-layout {
-        grid-template-columns: 1fr;
-      }
-
-      .progress-readout {
-        max-width: 260px;
-      }
-
       .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1290,17 +1267,6 @@
         display: none;
       }
 
-      .shot-progress {
-        grid-column: 1 / -1;
-      }
-
-      .shot-state {
-        justify-self: end;
-      }
-
-      .preview-panel {
-        min-height: 500px;
-      }
     }
 
     @media (max-width: 520px) {
@@ -1320,13 +1286,28 @@
         gap: 6px;
       }
 
+      .source-message {
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        font-size: 11px;
+      }
+
+      .source-code {
+        letter-spacing: var(--tracking-wide);
+      }
+
       .panel-body {
         padding: 14px;
       }
 
       .mission-head {
-        align-items: stretch;
-        flex-direction: column;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-bottom: 10px;
+      }
+
+      .progress-layout {
+        padding: 12px 0;
       }
 
       .status-pill {
@@ -1334,35 +1315,54 @@
       }
 
       .mission-stats {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
       }
 
       .mission-stat {
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
+        padding: 8px;
       }
 
       .mission-stat:last-child {
-        border-bottom: 0;
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--border);
+      }
+
+      .mission-stat:nth-child(2) {
+        border-right: 0;
       }
 
       .batch-line,
-      .panel-foot,
+      .panel-foot {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .preview-caption {
+        padding: 9px 10px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .preview-copy {
+        flex: 1 1 130px;
+      }
+
       .footer {
         align-items: flex-start;
         flex-direction: column;
       }
 
-      .kpi-grid {
-        grid-template-columns: 1fr;
+      .kpi-card {
+        padding: 10px;
       }
 
-      .preview-panel {
-        min-height: min(620px, 74vh);
+      .kpi-meta {
+        flex-wrap: wrap;
+        gap: 2px;
       }
 
       .panel-meta {
-        max-width: 45%;
+        max-width: 62%;
       }
 
       .footer span:last-child {
@@ -1401,7 +1401,7 @@
         </span>
       </div>
       <div class="top-meta">
-        <span class="read-only">只读 · 仅限本机</span>
+        <span class="read-only">只读监控</span>
         <time class="clock" id="clock">--:--:--</time>
       </div>
     </header>
@@ -1420,18 +1420,17 @@
     </div>
 
     <main class="dashboard" id="main-content">
-      <section class="hero-grid" aria-label="生产任务总览">
+      <section class="hero-grid" id="overview" aria-label="生产任务总览">
         <article class="panel" id="mission-panel" data-tone="signal">
           <header class="panel-head">
-            <span class="panel-title">制作总览 // MISSION</span>
-            <span class="panel-meta" id="project-name">项目节点 // 正在连接</span>
+            <span class="panel-title">制作总览 <span>// MISSION</span></span>
+            <span class="panel-meta" id="project-file">项目文件 // 未记录</span>
           </header>
           <div class="panel-body">
             <div class="mission-head">
               <div>
-                <p class="mission-eyebrow">// 当前制作任务 · BLENDER × RESOLVE</p>
-                <h1 id="task-title">正在读取真实制作状态</h1>
-                <span class="project-file" id="project-file">项目文件 // 未记录</span>
+                <h1 id="project-name">正在连接</h1>
+                <p id="task-title">正在读取制作状态</p>
               </div>
               <span class="status-pill" id="status-pill" data-status="busy">
                 <i class="status-dot" aria-hidden="true"></i>
@@ -1441,44 +1440,35 @@
 
             <div class="progress-layout">
               <div class="progress-readout">
-                <strong id="progress-percent">—</strong>
                 <span>// 总体帧进度</span>
+                <strong id="progress-percent">—</strong>
               </div>
-              <div>
-                <div class="frame-count">
-                  <strong id="frame-current">—</strong>
-                  <span id="frame-total">/ — 帧</span>
-                </div>
-                <div
-                  class="progress-track"
-                  role="progressbar"
-                  aria-label="渲染帧进度"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-valuenow="0"
-                  id="progress-track"
-                >
-                  <div class="progress-fill" id="progress-fill"></div>
-                </div>
-                <div class="mission-stats">
-                  <div class="mission-stat">
-                    <span>// 剩余时间</span>
-                    <strong id="eta">估算中</strong>
-                  </div>
-                  <div class="mission-stat">
-                    <span>// 目标分辨率</span>
-                    <strong id="output-resolution">— × —</strong>
-                  </div>
-                  <div class="mission-stat">
-                    <span>// 交付规格</span>
-                    <strong id="output-standard">30 FPS · HEVC · REC.709</strong>
-                  </div>
-                </div>
-                <div class="batch-line">
-                  <span>当前批次 <code id="batch">未记录</code></span>
-                  <span id="heartbeat">状态扫描 // 等待中</span>
-                </div>
+              <div class="frame-count">
+                <strong id="frame-current">—</strong>
+                <span id="frame-total">/ — 帧</span>
               </div>
+            </div>
+            <div class="progress-track" id="progress-track" role="progressbar" aria-label="渲染帧进度"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="mission-stats">
+              <div class="mission-stat">
+                <span id="time-label">// 剩余时间</span>
+                <strong id="eta">估算中</strong>
+              </div>
+              <div class="mission-stat">
+                <span>// 目标分辨率</span>
+                <strong id="output-resolution">— × —</strong>
+              </div>
+              <div class="mission-stat">
+                <span>// 交付规格</span>
+                <strong id="output-standard">—</strong>
+              </div>
+            </div>
+            <div class="batch-line">
+              <span><span id="batch-label">当前批次</span> <code id="batch">未记录</code></span>
+              <span id="heartbeat">状态扫描 // 等待中</span>
             </div>
           </div>
           <footer class="panel-foot">
@@ -1489,23 +1479,19 @@
 
         <article class="panel preview-panel" data-tone="signal" aria-label="最近完整解码帧">
           <header class="panel-head">
-            <span class="panel-title">最近画面 // OPTICAL</span>
+            <span class="panel-title">最近画面 <span>// OPTICAL</span></span>
             <span class="panel-meta" id="preview-state">等待中</span>
           </header>
           <div class="preview-body">
             <img class="preview-image" id="preview-image" alt="最近一张已完整解码的渲染帧" hidden>
             <div class="preview-empty" id="preview-empty">暂无有效画面<br>▮</div>
-            <span class="hud-corner tl" aria-hidden="true"></span>
-            <span class="hud-corner tr" aria-hidden="true"></span>
-            <span class="hud-corner bl" aria-hidden="true"></span>
-            <span class="hud-corner br" aria-hidden="true"></span>
-            <div class="preview-overlay">
-              <div class="preview-copy">
-                <strong id="preview-shot">画面通道 // 离线</strong>
-                <span id="preview-frame">—</span>
-              </div>
-              <span class="preview-badge" id="preview-meta">解码检查</span>
+          </div>
+          <div class="preview-caption">
+            <div class="preview-copy">
+              <strong id="preview-shot">镜头 // 等待中</strong>
+              <span id="preview-frame">—</span>
             </div>
+            <span class="preview-badge" id="preview-meta">等待采样</span>
           </div>
         </article>
       </section>
@@ -1527,7 +1513,7 @@
           <div class="kpi-label">// 显存占用</div>
           <div class="kpi-readout">
             <strong class="kpi-value" id="vram-value">—</strong>
-            <span class="kpi-unit" id="vram-unit">GB</span>
+            <span class="kpi-unit" id="vram-unit">GiB</span>
           </div>
           <div class="metric-track" role="progressbar" aria-label="显存使用率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="metric-fill" id="vram-fill"></div>
@@ -1548,22 +1534,22 @@
         </article>
 
         <article class="kpi-card">
-          <div class="kpi-label">// WSL 内存</div>
+          <div class="kpi-label">// 系统内存</div>
           <div class="kpi-readout">
             <strong class="kpi-value" id="memory-value">—</strong>
-            <span class="kpi-unit" id="memory-unit">GB</span>
+            <span class="kpi-unit" id="memory-unit">GiB</span>
           </div>
-          <div class="metric-track" role="progressbar" aria-label="WSL 内存使用率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="metric-track" role="progressbar" aria-label="系统内存使用率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="metric-fill" id="memory-fill"></div>
           </div>
-          <div class="kpi-meta"><span>Linux 虚拟机</span><span id="memory-meta">暂无数据</span></div>
+          <div class="kpi-meta"><span>物理内存</span><span id="memory-meta">暂无数据</span></div>
         </article>
       </section>
 
       <section class="ops-grid" aria-label="镜头队列与制作流程">
         <article class="panel">
           <header class="panel-head">
-            <span class="panel-title">镜头清单 // SHOTS</span>
+            <span class="panel-title">镜头清单 <span>// SHOTS</span></span>
             <span class="panel-meta" id="queue-caption">0 个镜头 · 0 帧</span>
           </header>
           <div class="recovery-grid">
@@ -1593,50 +1579,6 @@
             </div>
             <div id="shot-queue" role="rowgroup"></div>
           </div>
-          <footer class="panel-foot">
-            <span id="process-status">进程扫描 // 等待中</span>
-            <span id="machine-status">设备数据 // 等待中</span>
-          </footer>
-        </article>
-
-        <article class="panel" id="pipeline-panel">
-          <header class="panel-head">
-            <span class="panel-title">制作流程 // PIPELINE</span>
-            <span class="panel-meta" id="pipeline-delivery">交付目标 · —</span>
-          </header>
-          <div class="pipeline" id="pipeline" aria-label="制作流程">
-            <div class="pipeline-step" data-step="idea">
-              <span class="stage-node" aria-hidden="true"></span>
-              <span class="stage-name">创意与风格锁定</span>
-              <span class="stage-state">排队中</span>
-            </div>
-            <div class="pipeline-step" data-step="storyboard">
-              <span class="stage-node" aria-hidden="true"></span>
-              <span class="stage-name">分镜与参考图</span>
-              <span class="stage-state">排队中</span>
-            </div>
-            <div class="pipeline-step" data-step="scene">
-              <span class="stage-node" aria-hidden="true"></span>
-              <span class="stage-name">Blender 场景构建</span>
-              <span class="stage-state">排队中</span>
-            </div>
-            <div class="pipeline-step" data-step="render">
-              <span class="stage-node" aria-hidden="true"></span>
-              <span class="stage-name">分批渲染与帧清单</span>
-              <span class="stage-state">排队中</span>
-            </div>
-            <div class="pipeline-step" data-step="edit">
-              <span class="stage-node" aria-hidden="true"></span>
-              <span class="stage-name">Resolve 剪辑与编码</span>
-              <span class="stage-state">排队中</span>
-            </div>
-            <div class="pipeline-step" data-step="delivery">
-              <span class="stage-node" aria-hidden="true"></span>
-              <span class="stage-name">交付规格与完整质检</span>
-              <span class="stage-state">排队中</span>
-            </div>
-          </div>
-
           <div class="qa-terminal" id="qa-terminal">
             <div class="terminal-head">
               <strong>交付质检 // delivery.qa</strong>
@@ -1646,13 +1588,62 @@
               <li>正在读取最终媒体校验记录</li>
             </ul>
           </div>
+          <footer class="panel-foot">
+            <span id="process-status">进程扫描 // 等待中</span>
+            <span id="machine-status">设备数据 // 等待中</span>
+          </footer>
+        </article>
+
+        <article class="panel" id="pipeline-panel">
+          <header class="panel-head">
+            <span class="panel-title">制作流程 <span>// PIPELINE</span></span>
+            <span class="panel-meta" id="pipeline-delivery">交付目标 · —</span>
+          </header>
+          <div class="pipeline" id="pipeline" aria-label="制作流程">
+            <div class="pipeline-step" data-step="reference_ready">
+              <span class="stage-node" aria-hidden="true"></span>
+              <span class="stage-name">分镜与参考图</span>
+              <span class="stage-state">排队中</span>
+            </div>
+            <div class="pipeline-step" data-step="blockout">
+              <span class="stage-node" aria-hidden="true"></span>
+              <span class="stage-name">Blender 场景构建</span>
+              <span class="stage-state">排队中</span>
+            </div>
+            <div class="pipeline-step" data-step="lookdev">
+              <span class="stage-node" aria-hidden="true"></span>
+              <span class="stage-name">材质与灯光</span>
+              <span class="stage-state">排队中</span>
+            </div>
+            <div class="pipeline-step" data-step="camera_animation">
+              <span class="stage-node" aria-hidden="true"></span>
+              <span class="stage-name">运镜与动画</span>
+              <span class="stage-state">排队中</span>
+            </div>
+            <div class="pipeline-step" data-step="render">
+              <span class="stage-node" aria-hidden="true"></span>
+              <span class="stage-name">分批渲染与帧清单</span>
+              <span class="stage-state">排队中</span>
+            </div>
+            <div class="pipeline-step" data-step="edit">
+              <span class="stage-node" aria-hidden="true"></span>
+              <span class="stage-name">剪辑与编码</span>
+              <span class="stage-state">排队中</span>
+            </div>
+            <div class="pipeline-step" data-step="delivery">
+              <span class="stage-node" aria-hidden="true"></span>
+              <span class="stage-name">交付规格与完整质检</span>
+              <span class="stage-state">排队中</span>
+            </div>
+          </div>
+
         </article>
       </section>
     </main>
 
     <footer class="footer">
       <span id="footer-source">每 05 秒刷新 · 正在连接状态服务</span>
-      <span>[ 只读页面 ] 页面故障不会中断 Blender、Resolve 或监督器</span>
+      <span>只读监控 · 关闭此页不影响制作</span>
     </footer>
   </div>
 
@@ -1664,6 +1655,7 @@
       sourceCode: byId("source-code"),
       sourceText: byId("source-text"),
       demoControls: byId("demo-controls"),
+      overview: byId("overview"),
       missionPanel: byId("mission-panel"),
       projectName: byId("project-name"),
       projectFile: byId("project-file"),
@@ -1675,10 +1667,12 @@
       progressFill: byId("progress-fill"),
       frameCurrent: byId("frame-current"),
       frameTotal: byId("frame-total"),
+      timeLabel: byId("time-label"),
       eta: byId("eta"),
       outputResolution: byId("output-resolution"),
       outputStandard: byId("output-standard"),
       pipelineDelivery: byId("pipeline-delivery"),
+      batchLabel: byId("batch-label"),
       batch: byId("batch"),
       heartbeat: byId("heartbeat"),
       frameEvidence: byId("frame-evidence"),
@@ -1745,7 +1739,7 @@
     const shotLabels = {
       verified: "已验证",
       inventory_complete: "帧已齐",
-      partial: "渲染中",
+      partial: "部分就绪",
       queued: "排队中"
     };
 
@@ -1773,6 +1767,16 @@
 
     function number(value, digits = 0) {
       return finite(value) ? Number(value).toFixed(digits) : "—";
+    }
+
+    function percentage(value) {
+      return finite(value) ? `${Number(clamp(value).toFixed(1))}%` : "—";
+    }
+
+    function mediaStandard(fps, codec, color) {
+      const rate = finite(fps) ? Number(fps.toFixed(3)) : "—";
+      const space = color === "bt709" ? "REC.709" : String(color || "—").toUpperCase();
+      return `${rate} FPS · ${String(codec || "—").toUpperCase()} · ${space}`;
     }
 
     function pad(value, width = 3) {
@@ -1820,25 +1824,32 @@
     }
 
     function setSource(data, stale = false) {
-      if (stale || data?.health?.stale === true) {
+      if (stale) {
         const age = lastGoodAt ? (Date.now() - lastGoodAt) / 1000 : null;
         elements.sourceStrip.dataset.tone = "danger";
         elements.sourceCode.textContent = "数据已过期";
-        elements.sourceText.textContent = `状态链路中断；保留最后一次有效数据 · 更新时间 ${formatAge(age)}`;
+        elements.sourceText.textContent = `本机服务连接中断，保留上次数据 · 更新于 ${formatAge(age)}`;
+        return;
+      }
+      if (data.health?.stale) {
+        const age = data.health.heartbeat_age_seconds;
+        elements.sourceStrip.dataset.tone = "warn";
+        elements.sourceCode.textContent = finite(age) ? "监督器心跳已过期" : "监督器心跳缺失";
+        elements.sourceText.textContent = "本机服务在线，当前根据磁盘文件与运行进程判断制作状态。";
         return;
       }
 
       elements.sourceStrip.dataset.tone = data.status === "failed" ? "danger" : "live";
       if (data.source === "derived") {
         elements.sourceCode.textContent = "真实数据 · 磁盘推导";
-        elements.sourceText.textContent = "真实磁盘证据；统一状态 JSON 缺失，恢复计数等字段保持未记录。";
+        elements.sourceText.textContent = "未找到状态记录，当前根据磁盘文件与运行进程判断制作状态。";
       } else if (data.source === "simulated") {
         elements.sourceStrip.dataset.tone = "warn";
         elements.sourceCode.textContent = "模拟数据";
-        elements.sourceText.textContent = "明确标记的界面演示数据，不作为生产完成证据。";
+        elements.sourceText.textContent = "仅供界面演示，未读取真实项目。";
       } else {
-        elements.sourceCode.textContent = data.source === "mixed" ? "真实数据 · 混合来源" : "真实数据 · 实时";
-        elements.sourceText.textContent = "持久化状态与磁盘校验已接入；观察面保持只读。";
+        elements.sourceCode.textContent = data.source === "mixed" ? "真实数据 · 状态记录 + 磁盘" : "真实数据 · 实时";
+        elements.sourceText.textContent = "本机在线 · 每 5 秒刷新";
       }
     }
 
@@ -1873,7 +1884,7 @@
         fill.style.setProperty("--shot-progress", `${shot.percent}%`);
         track.append(fill);
         const percent = document.createElement("small");
-        percent.textContent = `${number(shot.percent, 1)}%`;
+        percent.textContent = percentage(shot.percent);
         progress.append(track, percent);
 
         const state = document.createElement("span");
@@ -1885,6 +1896,19 @@
       }
     }
 
+    function creativeStep(shots, name) {
+      const states = shots.map((shot) => shot.gates?.[name]);
+      if (states.includes("fail")) return ["is-error", "未通过"];
+      const ready = states.filter((s) => s === "pass" || s === "accepted_deviation").length;
+      if (ready && ready === states.length) {
+        return states.includes("accepted_deviation")
+          ? ["is-warn", "偏差已接受"]
+          : ["is-done", "已验证"];
+      }
+      if (ready) return ["", `${ready}/${states.length} 就绪`];
+      return ["", states.includes("pending") ? "待确认" : "未记录"];
+    }
+
     function renderPipeline(data) {
       const renderDone = data.progress?.all_frames_present === true;
       const editDone = data.delivery?.exists === true;
@@ -1894,11 +1918,12 @@
         let className = "pipeline-step";
         let label = "排队中";
 
-        if (["idea", "storyboard", "scene"].includes(name)) {
-          className += " is-done";
-          label = "已完成";
+        if (["reference_ready", "blockout", "lookdev", "camera_animation"].includes(name)) {
+          const [tone, state] = creativeStep(data.shots || [], name);
+          if (tone) className += ` ${tone}`;
+          label = state;
         } else if (name === "render") {
-          if (renderDone) {
+          if (renderDone && !(data.stage === "render" && data.status === "failed")) {
             className += " is-done";
             label = data.progress.all_frames_verified ? "已验证" : "帧已齐";
           } else if (data.stage === "render") {
@@ -1910,7 +1935,7 @@
             label = workflowStatusLabels[data.status] || "状态未知";
           }
         } else if (name === "edit") {
-          if (editDone) {
+          if (editDone && !(data.stage === "edit" && data.status === "failed")) {
             className += " is-done";
             label = "成片已生成";
           } else if (data.stage === "edit") {
@@ -1949,20 +1974,19 @@
 
       if (delivery.qa_passed) {
         issues = [
-          `${String(actual.codec || "HEVC").toUpperCase()} · ${actual.width}×${actual.height} · ${number(actual.fps)} FPS`,
-          "REC.709 · 全片解码通过 · SHA-256 已记录"
+          `${actual.width} × ${actual.height} · ${mediaStandard(actual.fps, actual.codec, actual.color_space)}`,
+          "全片解码通过 · SHA-256 已核对"
         ];
       } else if (!issues.length) {
         issues = ["等待最终媒体规格、全片解码与 SHA-256 记录"];
       }
 
       elements.qaList.dataset.passed = String(delivery.qa_passed === true);
-      elements.qaTerminal.dataset.tone = delivery.qa_passed ? "success" : delivery.spec_passed === false ? "danger" : "signal";
+      const failed = data.stage === "delivery" && data.status === "failed";
+      elements.qaTerminal.dataset.tone = delivery.qa_passed ? "success" : failed ? "danger" : "signal";
       elements.qaMeta.textContent = delivery.qa_passed
-        ? "状态：已验证"
-        : delivery.exists
-          ? "状态：需要处理"
-          : "状态：尚无成片";
+        ? "已验证"
+        : failed ? "未通过" : delivery.exists ? "待验证" : "等待成片";
       elements.qaList.replaceChildren();
 
       for (const message of issues.slice(0, 6)) {
@@ -1984,53 +2008,65 @@
       const expected = data.expected || {};
       const percent = finite(progress.percent) ? clamp(progress.percent) : 0;
       const tone = statusTone(data.status);
+      const delivered = data.status === "complete" && delivery.qa_passed;
+      const [width, height] = preview.dimensions || [expected.width, expected.height];
 
+      elements.overview.dataset.portrait = String(height > width);
       elements.missionPanel.dataset.tone = tone;
-      elements.projectName.textContent = `项目节点 // ${String(data.project_name || "未知项目").toUpperCase()}`;
-      elements.projectFile.textContent = `项目文件 // ${data.project_file || "未记录"}`;
+      elements.projectName.textContent = data.project_name || "未知项目";
+      elements.projectFile.textContent = data.project_file || "项目文件未记录";
       elements.taskTitle.textContent = data.title || "制作状态未知";
       elements.statusPill.dataset.status = pillStatus(data.status);
       elements.statusText.textContent = statusLabels[data.stage]?.[data.status] || workflowStatusLabels[data.status] || "状态未知";
 
       document.documentElement.style.setProperty("--progress", `${percent}%`);
-      elements.progressPercent.textContent = `${number(percent, 1)}%`;
-      elements.progressTrack.setAttribute("aria-valuenow", String(Math.round(percent)));
+      elements.progressPercent.textContent = percentage(percent);
+      elements.progressTrack.setAttribute("aria-valuenow", String(percent));
       elements.progressFill.dataset.tone = tone;
       elements.frameCurrent.textContent = progress.current ?? "—";
       elements.frameTotal.textContent = `/ ${progress.total ?? "—"} 帧`;
-      elements.eta.textContent = data.status === "complete" ? "00:00:00" : formatEta(progress.eta_seconds);
+      elements.timeLabel.textContent = delivered ? "// 成片时长" : "// 剩余时间";
+      elements.eta.textContent = delivered ? `${number(actual.duration_seconds, 2)} 秒` : formatEta(progress.eta_seconds);
       elements.outputResolution.textContent = `${expected.width || "—"} × ${expected.height || "—"}`;
-      elements.outputStandard.textContent = `${expected.fps || "—"} FPS · ${String(expected.codec || "HEVC").toUpperCase()} · REC.709`;
+      elements.outputStandard.textContent = mediaStandard(expected.fps, expected.codec, expected.color);
       const shortSide = Math.min(Number(expected.width) || 0, Number(expected.height) || 0);
       const targetLabel = shortSide >= 2000 ? "4K" : shortSide ? `${shortSide}p` : "—";
       if (elements.pipelineDelivery) {
-        elements.pipelineDelivery.textContent = `交付目标 · ${targetLabel} · ${String(expected.codec || "HEVC").toUpperCase()} · REC.709`;
+        elements.pipelineDelivery.textContent = `交付目标 · ${targetLabel} · ${String(expected.codec || "—").toUpperCase()}`;
       }
-      elements.batch.textContent = progress.all_frames_present
-        ? "全部帧已齐"
-        : data.current?.batch || data.current?.shot_id || "未记录";
-      elements.heartbeat.textContent = health.heartbeat_at
-        ? `监督器心跳 // ${formatAge(health.heartbeat_age_seconds)}`
-        : "磁盘状态扫描 // 刚刚";
+      elements.batchLabel.textContent = delivered ? "交付文件" : "当前批次";
+      if (delivered) {
+        elements.batch.textContent = delivery.filename || "未记录";
+        elements.heartbeat.textContent = finite(delivery.size_bytes)
+          ? `${number(delivery.size_bytes / 1048576, 2)} MiB` : "";
+      } else {
+        elements.batch.textContent = progress.all_frames_present
+          ? "全部帧已齐"
+          : data.current?.batch || data.current?.shot_id || "未记录";
+        elements.heartbeat.textContent = health.heartbeat_at
+          ? `监督器心跳 // ${formatAge(health.heartbeat_age_seconds)}`
+          : "监督器心跳 // 未记录";
+      }
       elements.frameEvidence.textContent = progress.all_frames_verified
         ? "帧序列 // 已完整验证"
         : progress.all_frames_present
           ? "帧清单 // 100% 已存在"
-          : `帧清单 // ${number(percent, 1)}%`;
+          : `帧清单 // ${percentage(percent)}`;
 
-      elements.previewState.textContent = preview.available ? "解码检查：通过" : "解码检查：暂无画面";
+      elements.previewState.textContent = preview.available ? `${width} × ${height} · 已解码` : "暂无画面";
       elements.previewShot.textContent = preview.shot_id
-        ? `镜头通道 // ${String(preview.shot_id).replace("_", "-").toUpperCase()}`
-        : "画面通道 // 离线";
+        ? `镜头 // ${String(preview.shot_id).toUpperCase()}`
+        : "等待有效帧";
       elements.previewFrame.textContent = preview.filename || preview.reason || "—";
+      elements.previewFrame.classList.toggle("preview-reason", !preview.available);
       elements.previewMeta.textContent = finite(data.current?.median_frame_seconds)
-        ? `每帧 ${number(data.current.median_frame_seconds, 1)} 秒`
+        ? `近期中位数 ${number(data.current.median_frame_seconds, 1)} 秒/帧`
         : progress.all_frames_present
           ? "帧清单已齐"
           : "耗时未记录";
 
       if (preview.available && preview.url) {
-        const nextKey = `${preview.filename}|${preview.version}`;
+        const nextKey = `${preview.shot_id}|${preview.filename}|${preview.version}`;
         if (nextKey !== previewKey) {
           elements.previewImage.src = `${preview.url}?v=${encodeURIComponent(preview.version)}`;
           previewKey = nextKey;
@@ -2038,6 +2074,7 @@
         elements.previewImage.hidden = false;
         elements.previewEmpty.hidden = true;
       } else {
+        previewKey = "";
         elements.previewImage.hidden = true;
         elements.previewEmpty.hidden = false;
       }
@@ -2062,9 +2099,9 @@
         elements.vramMeta,
         finite(gpu.vram_used_gb) ? number(gpu.vram_used_gb, 1) : null,
         gpu.vram_percent,
-        finite(gpu.vram_total_gb) ? `总计 ${number(gpu.vram_total_gb, 1)} GB` : "总量未记录"
+        finite(gpu.vram_total_gb) ? `总计 ${number(gpu.vram_total_gb, 1)} GiB` : "总量未记录"
       );
-      elements.vramUnit.textContent = "GB";
+      elements.vramUnit.textContent = "GiB";
       setMetric(
         elements.tempFill,
         elements.tempValue,
@@ -2080,14 +2117,14 @@
         elements.memoryMeta,
         finite(memory.used_gb) ? number(memory.used_gb, 1) : null,
         memory.percent,
-        finite(memory.total_gb) ? `总计 ${number(memory.total_gb, 1)} GB` : "总量未记录"
+        finite(memory.total_gb) ? `总计 ${number(memory.total_gb, 1)} GiB` : "总量未记录"
       );
-      elements.memoryUnit.textContent = "GB";
+      elements.memoryUnit.textContent = "GiB";
 
       const pids = Array.isArray(health.active_pids) ? health.active_pids : [];
       elements.processStatus.textContent = pids.length
-        ? `进程扫描 // 运行中 PID ${pids.join(",")}`
-        : "进程扫描 // 未发现 BLENDER · RESOLVE · FFMPEG";
+        ? `本机进程 // 检测到 ${pids.length} 个制作进程`
+        : "本机进程 // 未检测到制作进程";
       elements.machineStatus.textContent = health.gpu && health.memory
         ? "设备数据 // 实时采样"
         : "设备数据 // 部分可用";
@@ -2111,14 +2148,18 @@
       renderQa(data);
       setSource(data);
 
-      const media = delivery.exists
-        ? `${delivery.filename} · ${actual.width || "—"}×${actual.height || "—"} · ${String(actual.codec || "未知编码").toUpperCase()}`
-        : "最终成片 // 尚未生成";
       const generated = data.generated_at
         ? new Date(data.generated_at).toLocaleTimeString("zh-CN", {hour12: false})
         : "—";
-      elements.footerSource.textContent = `每 05 秒刷新 · ${media} · 状态时间 ${generated}`;
+      elements.footerSource.textContent = `状态更新于 ${generated}`;
     }
+
+    elements.previewImage.addEventListener("error", () => {
+      previewKey = "";
+      elements.previewImage.hidden = true;
+      elements.previewEmpty.hidden = false;
+      elements.previewState.textContent = "加载失败，等待重试";
+    });
 
     function pendingState() {
       elements.taskTitle.textContent = "正在读取真实制作状态";
@@ -2150,7 +2191,7 @@
         } else {
           elements.sourceStrip.dataset.tone = "danger";
           elements.sourceCode.textContent = "连接中断";
-          elements.sourceText.textContent = "无法读取本机状态服务；未显示模拟数据。使用 ?demo=1 查看界面演示。";
+          elements.sourceText.textContent = "无法读取本机状态服务。使用 ?demo=1 查看界面演示。";
           elements.statusPill.dataset.status = "error";
           elements.statusText.textContent = "离线";
         }
@@ -2176,6 +2217,7 @@
           total,
           percent: 100 * present / total,
           inventory_complete: present === total,
+          gates: {reference_ready: "pass", blockout: "pass", lookdev: "pass", camera_animation: "pass"},
           verified: complete,
           status: complete ? "verified" : present === total ? "inventory_complete" : present > 0 ? "partial" : "queued"
         };
@@ -2198,7 +2240,7 @@
         source: "simulated",
         project_name: "DEMO-NODE",
         project_file: "demo_scene.blend",
-        expected: {width: 2160, height: 3840, fps: 30, codec: "hevc"},
+        expected: {width: 2160, height: 3840, fps: 30, codec: "hevc", color: "bt709"},
         stage: state.stage,
         status: state.status,
         title: state.title,
@@ -2233,7 +2275,7 @@
           sha256_recorded: deliveryExists,
           qa_passed: deliveryExists,
           issues: deliveryExists ? [] : ["演示状态：最终媒体尚未生成"],
-          actual: deliveryExists ? {codec: "hevc", width: 2160, height: 3840, fps: 30} : {}
+          actual: deliveryExists ? {codec: "hevc", width: 2160, height: 3840, fps: 30, color_space: "bt709", duration_seconds: 30} : {}
         },
         shots: demoShots(state.current, name === "complete"),
         preview: {available: false, reason: "模拟模式不读取真实帧"}

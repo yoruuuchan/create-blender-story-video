@@ -34,7 +34,32 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 FRAME_PATTERN = re.compile(r"^frame_(\d+)\.png$", re.IGNORECASE)
 ALLOWED_STATUSES = {"idle", "running", "cooldown", "failed", "complete"}
 ALLOWED_STAGES = {"render", "edit", "delivery"}
+CREATIVE_GATES = ("reference_ready", "blockout", "lookdev", "camera_animation")
 REFRESH_SECONDS = 3.0
+
+
+def windows_physical_memory() -> tuple[float, float]:
+    """Read total and available physical memory in GiB without a subprocess."""
+    import ctypes
+
+    class MemoryStatusEx(ctypes.Structure):
+        _fields_ = [
+            ("length", ctypes.c_uint32),
+            ("load", ctypes.c_uint32),
+            ("total_phys", ctypes.c_uint64),
+            ("avail_phys", ctypes.c_uint64),
+            ("total_page_file", ctypes.c_uint64),
+            ("avail_page_file", ctypes.c_uint64),
+            ("total_virtual", ctypes.c_uint64),
+            ("avail_virtual", ctypes.c_uint64),
+            ("avail_extended_virtual", ctypes.c_uint64),
+        ]
+
+    status = MemoryStatusEx()
+    status.length = ctypes.sizeof(status)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+        raise ctypes.WinError()
+    return status.total_phys / 2**30, status.avail_phys / 2**30
 
 
 def iso_timestamp(value: float | None = None) -> str:
@@ -203,25 +228,29 @@ class Monitor:
         delivery_report = read_json(self.project_root / "delivery" / "delivery-report.json")
         return render_state, shot_state, resolve_state, delivery_report
 
-    def _validated_shots(self, raw) -> set[str]:
-        if isinstance(raw, dict):
-            entries = raw.get("shots")
-        else:
-            entries = raw
+    def _shot_gates(self, raw) -> dict[str, dict[str, str]]:
+        """Expose only known statuses, never evidence paths, notes or approver names."""
+        entries = raw.get("shots") if isinstance(raw, dict) else raw
         if not isinstance(entries, list):
-            return set()
+            return {}
 
-        validated = set()
+        by_shot = {}
         for entry in entries:
-            if not isinstance(entry, dict):
+            if not isinstance(entry, dict) or not entry.get("shot_id"):
                 continue
             gates = entry.get("gates") if isinstance(entry.get("gates"), dict) else {}
-            frame_gate = gates.get("frames_validated") if isinstance(gates.get("frames_validated"), dict) else {}
-            if frame_gate.get("status") == "pass" and entry.get("shot_id"):
-                validated.add(str(entry["shot_id"]))
-        return validated
+            statuses = {}
+            for name in (*CREATIVE_GATES, "frames_validated"):
+                gate = gates.get(name)
+                status = gate.get("status") if isinstance(gate, dict) else None
+                if status in ("pending", "pass", "fail") or (
+                    name in CREATIVE_GATES and status == "accepted_deviation"
+                ):
+                    statuses[name] = status
+            by_shot[str(entry["shot_id"])] = statuses
+        return by_shot
 
-    def _scan_shots(self, validated_shots: set[str]):
+    def _scan_shots(self, shot_gates: dict[str, dict[str, str]]):
         shots = []
         preview_candidates = []
         newest_evidence = None
@@ -256,7 +285,8 @@ class Monitor:
             present = len(frame_numbers)
             total_present += present
             inventory_complete = frame_numbers == expected_numbers
-            verified = shot["id"] in validated_shots
+            gates = shot_gates.get(shot["id"], {})
+            verified = inventory_complete and gates.get("frames_validated") == "pass"
             if verified:
                 state = "verified"
             elif inventory_complete:
@@ -277,6 +307,7 @@ class Monitor:
                     "percent": round(100 * present / total, 1),
                     "last_frame": max(frame_numbers) if frame_numbers else None,
                     "inventory_complete": inventory_complete,
+                    "gates": {name: gates[name] for name in CREATIVE_GATES if name in gates},
                     "verified": verified,
                     "status": state,
                 }
@@ -367,12 +398,15 @@ class Monitor:
 
     def _memory(self):
         try:
-            values = {}
-            for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
-                key, raw = line.split(":", 1)
-                values[key] = float(raw.strip().split()[0]) / 1024 / 1024
-            total = values["MemTotal"]
-            available = values["MemAvailable"]
+            if os.name == "nt":
+                total, available = windows_physical_memory()
+            else:
+                values = {}
+                for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+                    key, raw = line.split(":", 1)
+                    values[key] = float(raw.strip().split()[0]) / 1024 / 1024
+                total = values["MemTotal"]
+                available = values["MemAvailable"]
             used = max(0.0, total - available)
             return {
                 "used_gb": round(used, 1),
@@ -684,8 +718,7 @@ class Monitor:
     def _build_summary(self) -> dict:
         generated_at = iso_timestamp()
         render_state, shot_state, resolve_state, delivery_report = self._canonical_state()
-        validated_shots = self._validated_shots(shot_state)
-        shots, frame_count, newest_frame_at, preview = self._scan_shots(validated_shots)
+        shots, frame_count, newest_frame_at, preview = self._scan_shots(self._shot_gates(shot_state))
         processes = self._processes()
         gpu = self._gpu()
         memory = self._memory()
@@ -754,7 +787,11 @@ class Monitor:
                 or isinstance(delivery_report, dict) and delivery_report.get("status") == "failed"
             ) else "idle"
 
-        if stage == "render" and status == "running":
+        if status == "failed":
+            title = {"render": "渲染失败", "edit": "剪辑或编码失败", "delivery": "交付质检未通过"}[stage]
+        elif status == "cooldown":
+            title = "监督器正在等待冷却"
+        elif stage == "render" and status == "running":
             title = "Blender 正在渲染"
         elif stage == "render":
             title = "渲染未完成，当前没有活动进程"
@@ -764,8 +801,6 @@ class Monitor:
             title = "帧序列已齐，等待剪辑或编码"
         elif status == "complete":
             title = "成片已通过最终质检"
-        elif status == "failed":
-            title = "交付质检未通过"
         else:
             title = "成片待完成最终质检"
 

@@ -126,8 +126,57 @@ class MonitorTests(unittest.TestCase):
         (self.root / shot["frame_directory"] / "frame_000001.png").unlink()
         summary = self.monitor.snapshot(force=True)
         self.assertFalse(summary["delivery"]["qa_passed"])
+        self.assertFalse(summary["progress"]["all_frames_verified"])
+        self.assertFalse(summary["shots"][0]["verified"])
+        self.assertEqual(summary["shots"][0]["status"], "partial")
         self.assertNotEqual(summary["status"], "complete")
         self.assertTrue(any("frames_validated" in issue for issue in summary["delivery"]["issues"]))
+
+    def test_only_known_creative_gate_statuses_are_exposed(self):
+        state = write_shot_status(self.root, self.storyboard, frames_pass=True)
+        gates = state["shots"][0]["gates"]
+        gates["reference_ready"]["status"] = "pending"
+        gates["blockout"] = {"status": "accepted_deviation", "approved_by": "private-name"}
+        gates["lookdev"]["status"] = "fail"
+        gates["camera_animation"]["status"] = ["malformed"]
+        gates["frames_validated"]["status"] = "accepted_deviation"
+        gates["unknown_gate"] = {"status": "pass"}
+        write_json_atomic(self.root / "shot-status.json", state)
+        summary = self.monitor.snapshot(force=True)
+        shot = summary["shots"][0]
+        self.assertEqual(shot["gates"], {
+            "reference_ready": "pending", "blockout": "accepted_deviation", "lookdev": "fail",
+        })
+        self.assertNotIn("private-name", json.dumps(summary))
+        self.assertEqual(shot["status"], "inventory_complete")
+        self.assertFalse(shot["verified"])
+        self.assertTrue(summary["shots"][1]["verified"])
+
+    def test_missing_shot_status_leaves_creative_steps_unknown(self):
+        (self.root / "shot-status.json").unlink()
+        summary = self.monitor.snapshot(force=True)
+        self.assertTrue(summary["progress"]["all_frames_present"])
+        self.assertFalse(summary["progress"]["all_frames_verified"])
+        self.assertTrue(all(shot["gates"] == {} for shot in summary["shots"]))
+
+    def test_status_titles_distinguish_failure_and_cooldown_from_idle(self):
+        for stage, status, title in (
+            ("render", "failed", "渲染失败"),
+            ("edit", "failed", "剪辑或编码失败"),
+            ("render", "cooldown", "监督器正在等待冷却"),
+        ):
+            with self.subTest(stage=stage, status=status):
+                write_render_state(self.root, self.storyboard, status=status, stage=stage)
+                self.assertEqual(self.monitor.snapshot(force=True)["title"], title)
+
+    def test_windows_memory_uses_physical_memory_and_handles_unavailable_counters(self):
+        with mock.patch.object(server.os, "name", "nt"), mock.patch.object(server, "windows_physical_memory") as sample:
+            sample.return_value = (32, 12)
+            self.assertEqual(server.Monitor._memory(self.monitor), {
+                "total_gb": 32, "used_gb": 20, "percent": 62.5,
+            })
+            sample.side_effect = OSError()
+            self.assertIsNone(server.Monitor._memory(self.monitor))
 
     def test_repeated_snapshots_do_not_grow_cached_issues(self):
         self.create_media()

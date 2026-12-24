@@ -58,10 +58,13 @@ delivery/delivery-report.json
 
 - 页面状态只用 `idle`、`running`、`cooldown`、`failed`、`complete`，阶段只用 `render`、`edit`、`delivery`。
 - `running/cooldown` 必须有有效且未过期的 `health.heartbeat_at`；缺失或非法时标记 stale 并回退到磁盘与进程证据。
-- ETA 使用 `current.recent_frame_durations_seconds` 的中位数，没有样本时显示“估算中”。
+- 页面会区分监督器心跳过期和本机服务断连。断连时保留上次读取的数据并标明时间。
+- 渲染时根据 `current.recent_frame_durations_seconds` 的中位数估算剩余时间，没有样本时显示“估算中”。成片通过最终质检后显示实际片长、文件名与大小。
 - 当前镜头优先读取 `current.shot_id`，批次显示 `batch_start/end`。
-- 镜头只有 `frames_validated.status=pass` 才显示“已验证”；帧文件齐全但未通过时只显示“帧齐全”。
-- Pillow 不可用时隐藏最近帧，不暴露未经完整解码的图片。
+- 分镜、场景、材质和运镜四项分别汇总各镜头的验收记录。`shots[].gates` 只返回已知状态值，缺失记录显示“未记录”，已接受的偏差会单独标明。
+- 镜头必须同时满足当前帧文件齐全和 `frames_validated.status=pass` 才显示“已验证”。只有文件齐全时显示“帧已齐”。
+- 最近帧等比完整显示，保留原色。Pillow 不可用时隐藏最近帧，不暴露未经完整解码的图片。
+- 系统内存取自运行服务的环境。Windows 读取物理内存，Linux 和 WSL 使用 `/proc/meminfo`，采样失败显示“暂无数据”。
 
 ## 4. 最终完成判定
 
@@ -74,6 +77,7 @@ delivery/delivery-report.json
 3. 报告中的 storyboard SHA-256、期望规格和实际媒体探测与当前值一致。
 4. 报告中的相对路径、大小、mtime/ctime、inode 与当前成片一致。
 5. 服务重算的当前成片 SHA-256 与报告完全一致。
+6. 全部镜头的帧文件仍然齐全，且每个镜头的 `frames_validated` 都已通过。
 
 任何一项变化都会使旧 QA 失效。缓存返回深拷贝，连续刷新不会重复追加问题或增大响应。
 

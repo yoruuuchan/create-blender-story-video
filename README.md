@@ -40,7 +40,7 @@ Blender Cycles 渲染了 120 帧。仓库自带的脚本负责断点续渲、逐
 
 ![Poolcore：空无一人的泳池，4 秒 1080p 真实渲染](docs/media/poolcore.gif)
 
-4 秒 / 1920×1080 / 30 fps / HEVC / 无声。由本仓库的正式渲染、帧校验、编码和最终 QA 流程实际生成；场景按 `core` 设计系统的 poolcore / frost 语言制作。[下载 MP4](docs/media/poolcore-demo.mp4)
+4 秒 / 1920×1080 / 30 fps / HEVC / 无声。由本仓库的正式渲染、帧校验、编码和最终 QA 流程实际生成；场景按 `core` 设计系统的 poolcore / frost 语言制作。[下载 MP4](docs/media/poolcore-demo.mp4) · [当时的渲染监控截图](docs/images/render-monitor-poolcore.png)
 
 </details>
 
@@ -231,18 +231,20 @@ flowchart TB
 
 ## 只读监控页
 
-复制 `assets/render-monitor-dashboard/` 到项目 `monitor/`，再生成最小配置：
+渲染时可以看最新一帧、镜头进度和预计剩余时间。成片通过质检后，页面会显示片长、文件大小和校验结果。关掉浏览器，渲染照常继续。
 
-![Poolcore 试跑：只读监控页显示 18.3% 渲染进度和真实帧预览](docs/images/render-monitor-poolcore.png)
+![机械蓝闪蝶的只读监控页，120 帧全部通过验证，右侧是完整的第 120 帧，底部显示成片质检结果](docs/images/render-monitor-morpho.png)
 
-*真实试跑：Poolcore 演示片渲染中。*
+*上图截自 [Morpho](examples/morpho/) 的真实项目。120 帧已全部验证，4 秒的 HEVC 成片通过了全片解码和 SHA-256 核对。设备负载为截图时的读数。*
+
+把 [监控模板](skills/create-blender-story-video/assets/render-monitor-dashboard/) 中的 `index.html` 和 `server.py` 复制到项目的 `monitor/` 目录，再生成配置并启动本机服务。要显示上图中的帧预览，请在运行服务的 Python 环境里安装 Pillow。
 
 ```bash
 python /path/to/skill/scripts/generate_monitor_config.py --project-root /path/to/project
 python /path/to/project/monitor/server.py --project-root /path/to/project
 ```
 
-打开 `http://127.0.0.1:4876/`。配置只引用 storyboard，不重复保存镜头和交付参数：
+打开 `http://127.0.0.1:4876/`。想先试试不同制作状态，可以访问 `http://127.0.0.1:4876/?demo=1` 切换模拟数据。配置只引用 storyboard，镜头和交付参数由它统一提供。
 
 ```json
 {
